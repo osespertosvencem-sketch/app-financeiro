@@ -2,8 +2,8 @@
   "name": "Controle Financeiro Personal",
   "short_name": "Finanças",
   "description": "App para controlar suas despesas e receitas pessoais",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/app-financeiro/",
+  "scope": "/app-financeiro/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#ffffff",
@@ -35,7 +35,7 @@
       "name": "Nova Transação",
       "short_name": "Adicionar",
       "description": "Adicionar uma nova transação",
-      "url": "/?shortcut=add",
+      "url": "/app-financeiro/?shortcut=add",
       "icons": [
         {
           "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%234F46E5' width='192' height='192' rx='45'/><text x='96' y='110' font-size='120' fill='white' text-anchor='middle'>➕</text></svg>",
