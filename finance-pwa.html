@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="description" content="App de controle financeiro pessoal">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Finanças">
+  
+  <!-- Manifest PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%234F46E5' width='192' height='192' rx='45'/><text x='96' y='110' font-size='120' fill='white' text-anchor='middle'>💰</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%234F46E5' width='192' height='192' rx='45'/><text x='96' y='110' font-size='120' fill='white' text-anchor='middle'>💰</text></svg>">
+  
+  <title>💰 Controle Financeiro</title>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px 16px 100px 16px;
+      background: white;
+      min-height: 100vh;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 0 0 16px 16px;
+      margin: -16px -16px 20px -16px;
+      padding: 30px 16px 20px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-box {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      border-left: 4px solid;
+      text-align: center;
+    }
+
+    .stat-box.income {
+      border-left-color: #22C55E;
+    }
+
+    .stat-box.expense {
+      border-left-color: #EF4444;
+    }
+
+    .stat-box.balance {
+      border-left-color: #4F46E5;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #9CA3AF;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .stat-box.income .stat-value {
+      color: #22C55E;
+    }
+
+    .stat-box.expense .stat-value {
+      color: #EF4444;
+    }
+
+    .stat-box.balance .stat-value {
+      color: #4F46E5;
+    }
+
+    .form-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .form-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #1F2937;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #4F46E5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-add {
+      background: #4F46E5;
+      color: white;
+    }
+
+    .btn-add:active {
+      background: #4338CA;
+      transform: scale(0.98);
+    }
+
+    .btn-cancel {
+      background: #D1D5DB;
+      color: #374151;
+    }
+
+    .btn-cancel:active {
+      background: #9CA3AF;
+    }
+
+    .transactions-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .transactions-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #1F2937;
+    }
+
+    .transaction-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .transaction-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: #F9FAFB;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      gap: 10px;
+    }
+
+    .transaction-info {
+      flex: 1;
+    }
+
+    .transaction-desc {
+      font-weight: 600;
+      color: #1F2937;
+      margin-bottom: 2px;
+    }
+
+    .transaction-meta {
+      font-size: 11px;
+      color: #9CA3AF;
+    }
+
+    .transaction-amount {
+      font-weight: 700;
+      min-width: 70px;
+      text-align: right;
+    }
+
+    .transaction-amount.income {
+      color: #22C55E;
+    }
+
+    .transaction-amount.expense {
+      color: #EF4444;
+    }
+
+    .transaction-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .transaction-actions button {
+      padding: 6px 8px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+
+    .btn-edit {
+      background: #3B82F6;
+      color: white;
+    }
+
+    .btn-delete {
+      background: #EF4444;
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #9CA3AF;
+    }
+
+    .bottom-banner {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 11px;
+      z-index: 100;
+      box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (display-mode: standalone) {
+      body {
+        padding-top: env(safe-area-inset-top);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>💰 Finanças</h1>
+      <p>Controle suas despesas e receitas</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-box income">
+        <div class="stat-label">Receitas</div>
+        <div class="stat-value" id="totalIncome">R$ 0,00</div>
+      </div>
+      <div class="stat-box expense">
+        <div class="stat-label">Despesas</div>
+        <div class="stat-value" id="totalExpense">R$ 0,00</div>
+      </div>
+      <div class="stat-box balance">
+        <div class="stat-label">Saldo</div>
+        <div class="stat-value" id="totalBalance">R$ 0,00</div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="form-card">
+      <div class="form-title" id="formTitle">➕ Nova Transação</div>
+
+      <div class="form-group">
+        <label>Tipo</label>
+        <select id="type" onchange="updateCategories()">
+          <option value="expense">Despesa</option>
+          <option value="income">Receita</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Descrição</label>
+        <input type="text" id="description" placeholder="Ex: Compras no mercado">
+      </div>
+
+      <div class="form-group">
+        <label>Valor (R$)</label>
+        <input type="number" id="amount" placeholder="0.00" step="0.01" min="0">
+      </div>
+
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="category"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="date">
+      </div>
+
+      <div class="button-group">
+        <button class="btn btn-add" onclick="addTransaction()">Adicionar</button>
+        <button class="btn btn-cancel hidden" id="cancelBtn" onclick="cancelEdit()">Cancelar</button>
+      </div>
+
+      <div class="form-group" style="margin-top: 16px; border-top: 1px solid #E5E7EB; padding-top: 16px;">
+        <label>Filtrar por Mês</label>
+        <input type="month" id="monthFilter" onchange="updateDisplay()">
+      </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="transactions-card">
+      <div class="transactions-title">📋 Histórico</div>
+      <div class="transaction-list" id="transactionsList">
+        <div class="empty-state">Nenhuma transação</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Banner -->
+  <div class="bottom-banner">
+    📱 <strong>Dica:</strong> Menu ⋮ → "Instalar aplicativo"
+  </div>
+
+  <script>
+    // ============= CATEGORIES =============
+    const categories = {
+      expense: ['alimentação', 'transporte', 'saúde', 'lazer', 'educação', 'moradia', 'utilidades', 'outros'],
+      income: ['salário', 'freelance', 'investimentos', 'bônus', 'outros']
+    };
+
+    // ============= STATE =============
+    let transactions = [];
+    let editingId = null;
+
+    // ============= INIT =============
+    function init() {
+      loadTransactions();
+      setDateToNow();
+      setMonthToNow();
+      updateCategories();
+      updateDisplay();
+      console.log('✅ App carregado com sucesso!');
+    }
+
+    function setDateToNow() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').value = today;
+    }
+
+    function setMonthToNow() {
+      const now = new Date().toISOString().slice(0, 7);
+      document.getElementById('monthFilter').value = now;
+    }
+
+    // ============= STORAGE =============
+    function loadTransactions() {
+      try {
+        const data = localStorage.getItem('transactions');
+        if (data) {
+          transactions = JSON.parse(data);
+        }
+      } catch (e) {
+        console.log('Erro ao carregar dados');
+      }
+    }
+
+    function saveTransactions() {
+      try {
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+      } catch (e) {
+        alert('Erro ao salvar dados');
+      }
+    }
+
+    // ============= CATEGORIES =============
+    function updateCategories() {
+      const type = document.getElementById('type').value;
+      const select = document.getElementById('category');
+      select.innerHTML = '';
+      
+      categories[type].forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+        select.appendChild(option);
+      });
+    }
+
+    // ============= TRANSACTIONS =============
+    function addTransaction() {
+      const desc = document.getElementById('description').value;
+      const amount = parseFloat(document.getElementById('amount').value);
+      const category = document.getElementById('category').value;
+      const type = document.getElementById('type').value;
+      const date = document.getElementById('date').value;
+
+      if (!desc || !amount || amount <= 0 || !date) {
+        alert('Preencha todos os campos corretamente');
+        return;
+      }
+
+      const transaction = {
+        id: editingId || Date.now(),
+        description: desc,
+        amount: amount,
+        category: category,
+        type: type,
+        date: date
+      };
+
+      if (editingId) {
+        transactions = transactions.map(t => t.id === editingId ? transaction : t);
+        cancelEdit();
+      } else {
+        transactions.push(transaction);
+      }
+
+      saveTransactions();
+      clearForm();
+      updateDisplay();
+    }
+
+    function editTransaction(id) {
+      const transaction = transactions.find(t => t.id === id);
+      if (transaction) {
+        editingId = id;
+        document.getElementById('description').value = transaction.description;
+        document.getElementById('amount').value = transaction.amount;
+        document.getElementById('type').value = transaction.type;
+        document.getElementById('date').value = transaction.date;
+        updateCategories();
+        document.getElementById('category').value = transaction.category;
+        
+        document.getElementById('formTitle').textContent = '✏️ Editar Transação';
+        document.getElementById('cancelBtn').classList.remove('hidden');
+        
+        document.querySelector('.form-card').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function deleteTransaction(id) {
+      if (confirm('Deseja deletar esta transação?')) {
+        transactions = transactions.filter(t => t.id !== id);
+        saveTransactions();
+        updateDisplay();
+      }
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      clearForm();
+      document.getElementById('formTitle').textContent = '➕ Nova Transação';
+      document.getElementById('cancelBtn').classList.add('hidden');
+    }
+
+    function clearForm() {
+      document.getElementById('description').value = '';
+      document.getElementById('amount').value = '';
+      setDateToNow();
+      updateCategories();
+    }
+
+    // ============= DISPLAY =============
+    function updateDisplay() {
+      const month = document.getElementById('monthFilter').value;
+      const filtered = transactions.filter(t => t.date.startsWith(month));
+
+      updateStats(filtered);
+      renderTransactions(filtered);
+    }
+
+    function updateStats(filtered) {
+      const income = filtered
+        .filter(t => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const expense = filtered
+        .filter(t => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const balance = income - expense;
+
+      document.getElementById('totalIncome').textContent = 'R$ ' + income.toFixed(2).replace('.', ',');
+      document.getElementById('totalExpense').textContent = 'R$ ' + expense.toFixed(2).replace('.', ',');
+      document.getElementById('totalBalance').textContent = 'R$ ' + balance.toFixed(2).replace('.', ',');
+    }
+
+    function renderTransactions(filtered) {
+      const list = document.getElementById('transactionsList');
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty-state">Nenhuma transação neste mês</div>';
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
+      
+      list.innerHTML = sorted.map(t => `
+        <div class="transaction-item">
+          <div class="transaction-info">
+            <div class="transaction-desc">${t.description}</div>
+            <div class="transaction-meta">${t.category} • ${new Date(t.date).toLocaleDateString('pt-BR')}</div>
+          </div>
+          <div class="transaction-amount ${t.type}">
+            ${t.type === 'income' ? '+' : '-'} R$ ${t.amount.toFixed(2)}
+          </div>
+          <div class="transaction-actions">
+            <button class="btn-edit" onclick="editTransaction(${t.id})">✏️</button>
+            <button class="btn-delete" onclick="deleteTransaction(${t.id})">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============= SERVICE WORKER =============
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(registration => {
+            console.log('✅ Service Worker registrado com sucesso!');
+            console.log('🚀 Agora a opção de instalar deve aparecer no Chrome');
+          })
+          .catch(error => {
+            console.log('⚠️ Service Worker não registrado:', error);
+          });
+      });
+    }
+
+    // ============= START APP =============
+    init();
+  </script>
+</body>
+</html>
